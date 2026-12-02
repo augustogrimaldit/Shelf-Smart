@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shelf Smart | A Grocery Operations Challenge</title>
+<style>
+  :root {
+    --ink: #182d36;
+    --muted: #526570;
+    --paper: #f3f6f3;
+    --white: #fff;
+    --green: #176b53;
+    --green-dark: #104d3c;
+    --mint: #e1f2e9;
+    --orange: #ffcf87;
+    --line: #d4dfda;
+    --blue: #225d87;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 17px/1.65 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  button, input { font: inherit; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+  .skip {
+    position: absolute; top: -100px; left: 12px; z-index: 10;
+    background: white; padding: 10px;
+  }
+  .skip:focus { top: 10px; }
+  header { background: var(--green-dark); color: white; }
+  .hero {
+    max-width: 1120px; margin: auto; padding: 42px 24px;
+    display: grid; grid-template-columns: 1.3fr 1fr;
+    align-items: center; gap: 30px;
+  }
+  .eyebrow {
+    font-size: .8rem; letter-spacing: .13em;
+    text-transform: uppercase; font-weight: 750;
+  }
+  h1 { font-size: clamp(2.7rem, 6vw, 4.5rem); line-height: 1.05; margin: 12px 0; }
+  h2 { font-size: clamp(1.6rem, 4vw, 2.1rem); line-height: 1.25; }
+  h3 { font-size: 1.2rem; line-height: 1.35; }
+  p { margin: 0 0 16px; }
+  .hero p { max-width: 560px; color: #e2eee8; }
+  .badge {
+    display: inline-block; background: #ffffff19;
+    border: 1px solid #ffffff40; border-radius: 30px;
+    padding: 5px 13px; font-size: .85rem;
+  }
+  .hero svg { width: 100%; max-height: 250px; }
+  .shell { max-width: 1120px; margin: auto; padding: 24px; }
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 18px; flex-wrap: wrap; margin-bottom: 18px;
+  }
+  .progress-area { flex: 1; min-width: 200px; }
+  progress { width: 100%; height: 12px; accent-color: var(--green); }
+  .small { font-size: .88rem; color: var(--muted); }
+  .nav {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 8px; margin-bottom: 24px;
+  }
+  .nav button {
+    background: white; color: var(--ink); border: 1px solid var(--line);
+    border-radius: 12px; padding: 14px 8px; text-align: left;
+    font-size: .9rem;
+  }
+  .nav button span { display: block; font-size: .75rem; color: var(--muted); }
+  .nav button[aria-current="step"] {
+    background: var(--green); color: white; border-color: var(--green);
+  }
+  .nav button[aria-current="step"] span { color: white; }
+  .module, .guide {
+    background: white; padding: clamp(22px, 4vw, 42px);
+    border: 1px solid var(--line); border-radius: 20px;
+    box-shadow: 0 8px 26px #18392b07;
+  }
+  [hidden] { display: none !important; }
+  .module h2 { margin-top: 8px; }
+  .objective {
+    background: var(--mint); padding: 15px 18px;
+    border-left: 4px solid var(--green); border-radius: 6px;
+    margin: 20px 0;
+  }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .card {
+    padding: 20px; border: 1px solid var(--line);
+    border-radius: 12px; background: #fafcfb;
+  }
+  .card h3 { margin: 0 0 8px; }
+  .metric { font-size: 2rem; font-weight: 800; color: var(--green); }
+  .example {
+    background: #fff5e5; padding: 20px; border-radius: 12px;
+    margin: 22px 0;
+  }
+  .example p:last-child, .card p:last-child { margin-bottom: 0; }
+  .dmaic {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+    margin: 24px 0;
+  }
+  .dmaic div {
+    background: var(--mint); padding: 16px 12px; border-radius: 12px;
+  }
+  .dmaic strong { display: block; color: var(--green-dark); }
+  .dmaic span { font-size: .86rem; }
+  .activity {
+    margin-top: 28px; border: 2px solid var(--line);
+    border-radius: 16px; padding: 24px;
+  }
+  .activity h3 { margin-top: 5px; }
+  .activity-tag {
+    color: var(--green); font-size: .8rem;
+    font-weight: 800; text-transform: uppercase; letter-spacing: .08em;
+  }
+  fieldset { border: 0; padding: 0; margin: 18px 0; }
+  legend { font-weight: 700; margin-bottom: 10px; }
+  .process { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .stage {
+    display: block; position: relative; padding: 18px;
+    border: 2px solid var(--line); border-radius: 12px;
+    background: #fafcfb;
+  }
+  .stage:has(input:checked) { border-color: var(--green); background: var(--mint); }
+  .stage strong, .stage span { display: block; }
+  .stage input { margin: 0 0 8px; }
+  .stage .capacity { font-size: 1.7rem; color: var(--green); font-weight: 800; }
+  .flow-note { text-align: center; color: var(--muted); font-size: .9rem; }
+  .choices { display: flex; gap: 10px; flex-wrap: wrap; }
+  .choice {
+    display: flex; gap: 10px; align-items: flex-start;
+    border: 1px solid var(--line); border-radius: 10px; padding: 12px;
+    flex: 1; min-width: 190px;
+  }
+  .choice input { margin-top: 7px; accent-color: var(--green); }
+  .primary, .secondary {
+    border-radius: 9px; padding: 11px 18px; font-weight: 700;
+  }
+  .primary { background: var(--green); color: white; border: 1px solid var(--green); }
+  .primary:hover { background: var(--green-dark); }
+  .secondary { background: white; color: var(--green-dark); border: 1px solid var(--line); }
+  .feedback {
+    margin-top: 18px; background: #eef4f8; border-left: 4px solid var(--blue);
+    padding: 18px; border-radius: 6px;
+  }
+  .feedback:empty { display: none; }
+  .feedback p:last-child { margin-bottom: 0; }
+  .table-wrap { overflow-x: auto; margin: 18px 0; }
+  table { width: 100%; border-collapse: collapse; min-width: 440px; }
+  th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--line); }
+  th { background: #eff5f1; }
+  input[type="number"] {
+    width: 85px; padding: 9px; border: 1px solid #8da59b; border-radius: 8px;
+  }
+  input[type="radio"], input[type="checkbox"] { width: 18px; height: 18px; }
+  .bars { display: grid; gap: 14px; margin: 18px 0; }
+  .bar-label { display: flex; justify-content: space-between; gap: 10px; font-size: .9rem; }
+  .track { height: 15px; background: #dbe5e9; border-radius: 20px; overflow: hidden; }
+  .fill { height: 100%; background: var(--green); }
+  .module-footer {
+    margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .guide { margin-top: 24px; }
+  summary { cursor: pointer; font-weight: 750; font-size: 1.1rem; }
+  .guide-body { margin-top: 20px; }
+  footer { max-width: 1120px; margin: auto; padding: 8px 24px 35px; }
+  .reflection { margin-top: 24px; padding: 18px; background: var(--mint); border-radius: 12px; }
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; padding-top: 30px; }
+    .hero svg { max-height: 190px; }
+    .nav { grid-template-columns: repeat(2, 1fr); }
+    .nav button:last-child { grid-column: 1 / -1; }
+    .grid, .process { grid-template-columns: 1fr; }
+    .dmaic { grid-template-columns: 1fr; }
+    .dmaic div { display: flex; gap: 14px; }
+    .dmaic strong { min-width: 80px; }
+    .shell { padding: 16px; }
+    .activity { padding: 18px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fill { transition: width .35s ease; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to learning content</a>
+
+<header>
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Learn • Decide • Improve</div>
+      <h1>Shelf Smart</h1>
+      <p>A grocery operations challenge. Help Campus Market keep its shelves
+        stocked by improving processes and making smarter resource decisions.</p>
+      <span class="badge">Beginner friendly · About 20–30 minutes</span>
+    </div>
+    <svg viewBox="0 0 420 240" role="img" aria-labelledby="store-title">
+      <title id="store-title">Illustrated grocery shelves and a delivery cart</title>
+      <rect x="25" y="18" width="305" height="205" rx="18" fill="#e1f2e9"/>
+      <rect x="45" y="38" width="265" height="165" rx="8" fill="#fff"/>
+      <g fill="#176b53">
+        <rect x="45" y="97" width="265" height="8"/>
+        <rect x="45" y="156" width="265" height="8"/>
+        <rect x="45" y="197" width="265" height="7"/>
+      </g>
+      <g fill="#ffcf87">
+        <rect x="63" y="56" width="28" height="40" rx="5"/>
+        <rect x="99" y="56" width="28" height="40" rx="5"/>
+        <rect x="135" y="56" width="28" height="40" rx="5"/>
+        <rect x="215" y="56" width="28" height="40" rx="5"/>
+        <rect x="251" y="56" width="28" height="40" rx="5"/>
+      </g>
+      <g fill="#87b9d1">
+        <rect x="62" y="120" width="40" height="35" rx="5"/>
+        <rect x="113" y="120" width="40" height="35" rx="5"/>
+        <rect x="216" y="120" width="40" height="35" rx="5"/>
+      </g>
+      <g fill="#86b89a">
+        <rect x="62" y="176" width="65" height="20" rx="4"/>
+        <rect x="143" y="176" width="65" height="20" rx="4"/>
+      </g>
+      <path d="M322 105h22l15 78h43" fill="none" stroke="#ffcf87"
+        stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="350" y="134" width="49" height="40" rx="6" fill="#ffcf87"/>
+      <path d="M374 134v40" stroke="#b78435" stroke-width="3"/>
+      <circle cx="363" cy="199" r="10" fill="#fff"/>
+      <circle cx="393" cy="199" r="10" fill="#fff"/>
+    </svg>
+  </div>
+</header>
+
+<div class="shell">
+  <div class="toolbar">
+    <div class="progress-area">
+      <label for="progress" id="progress-label" class="small">Modules visited: 1 of 5</label>
+      <progress id="progress" max="5" value="1">1 of 5</progress>
+    </div>
+    <button class="secondary" id="restart" type="button">Restart experience</button>
+  </div>
+
+  <nav class="nav" aria-label="Learning modules">
+    <button type="button" data-module="0" aria-current="step">
+      <span>Module 1</span>The problem
+    </button>
+    <button type="button" data-module="1">
+      <span>Module 2</span>Lean Six Sigma
+    </button>
+    <button type="button" data-module="2">
+      <span>Module 3</span>Bottlenecks
+    </button>
+    <button type="button" data-module="3">
+      <span>Module 4</span>Resource allocation
+    </button>
+    <button type="button" data-module="4">
+      <span>Module 5</span>Test your plan
+    </button>
+  </nav>
+
+  <main id="main">
+    <section class="module" id="module-0" aria-labelledby="heading-0">
+      <div class="eyebrow">Module 1 · Define the challenge</div>
+      <h2 id="heading-0" tabindex="-1">Empty shelves, limited resources</h2>
+      <div class="objective"><strong>Learning objective:</strong>
+        Identify an operational goal, its constraints, and a useful performance measure.</div>
+
+      <p>Campus Market is a fictional grocery store near a college campus.
+        During busy weekends, customers find empty shelves even when products
+        are waiting in the stockroom. The manager suspects that slow retrieval,
+        limited staffing, and uneven demand all contribute to the problem.</p>
+      <p>Your job is not simply to tell the store to buy more products or hire
+        more people. Those actions cost money and may not address the actual
+        cause. Instead, you will investigate the process and decide how to use
+        the resources already available.</p>
+
+      <div class="grid">
+        <div class="card"><h3>Objective</h3>
+          <p>Maximize the number of demanded cases restocked during the planning period.</p></div>
+        <div class="card"><h3>Constraints</h3>
+          <p>Stay within available staff hours and the improvement budget.</p></div>
+        <div class="card"><h3>Measure</h3>
+          <p>Track demand fulfillment: cases restocked ÷ cases demanded × 100.</p></div>
+      </div>
+
+      <h3>What does optimization mean?</h3>
+      <p>Optimization means finding the best feasible decision for a stated
+        objective. A <strong>feasible</strong> decision follows every constraint.
+        “Best” depends on what you measure: serving the most cases is different
+        from maximizing profit or ensuring equal availability across categories.</p>
+      <div class="example">
+        <strong>Worked example</strong>
+        <p>If customers demand 50 cases and the store restocks 40, demand
+          fulfillment is 40 ÷ 50 × 100 = <strong>80%</strong>. Ten cases of demand
+          remain unmet. This is a restocking measure—not a direct measurement
+          of profit, customer satisfaction, or total shelf availability.</p>
+      </div>
+      <p class="small">Model assumptions: sufficient inventory is available in
+        the stockroom; cases are treated as comparable units; demand is known
+        within each scenario. Actual stores face additional uncertainty,
+        safety requirements, shelf-space limits, and delivery constraints.</p>
+
+      <div class="module-footer">
+        <span class="small">Next: improve how the work happens.</span>
+        <button type="button" class="primary" data-next="1">Continue →</button>
+      </div>
+    </section>
+
+    <section class="module" id="module-1" aria-labelledby="heading-1" hidden>
+      <div class="eyebrow">Module 2 · Improve the process</div>
+      <h2 id="heading-1" tabindex="-1">Lean Six Sigma: work smarter, not just faster</h2>
+      <div class="objective"><strong>Learning objective:</strong>
+        Distinguish Lean from Six Sigma and apply the five DMAIC phases.</div>
+
+      <p><strong>Lean</strong> focuses on reducing waste: activities that use
+        resources without adding value for the customer. In a grocery store,
+        unnecessary walking, searching for misplaced cases, and waiting for
+        instructions can all delay restocking.</p>
+      <p><strong>Six Sigma</strong> focuses on reducing defects and variation
+        using data. A restocking process that takes five minutes one time and
+        twenty minutes the next is inconsistent. Measuring that variation can
+        help the store investigate causes rather than rely on guesses.</p>
+      <p>Together, Lean Six Sigma supports structured improvement through
+        <strong>DMAIC: Define, Measure, Analyze, Improve, Control</strong>.
+        The sequence helps prevent a common mistake: choosing a solution
+        before understanding the problem.</p>
+
+      <div class="dmaic" aria-label="The five DMAIC phases">
+        <div><strong>Define</strong><span>State the problem and goal.</span></div>
+        <div><strong>Measure</strong><span>Collect baseline data.</span></div>
+        <div><strong>Analyze</strong><span>Investigate causes.</span></div>
+        <div><strong>Improve</strong><span>Test a targeted change.</span></div>
+        <div><strong>Control</strong><span>Monitor and sustain results.</span></div>
+      </div>
+
+      <div class="example">
+        <strong>Worked example: searching for popular products</strong>
+        <p><strong>Define:</strong> Popular items take too long to reach shelves.
+          <strong>Measure:</strong> Record retrieval times across several shifts.
+          <strong>Analyze:</strong> Observe that workers repeatedly search
+          unmarked storage locations. <strong>Improve:</strong> Label locations
+          and place frequently needed products in accessible positions.
+          <strong>Control:</strong> Use a location checklist and monitor
+          retrieval times to see whether the improvement lasts.</p>
+      </div>
+
+      <h3>Observation is a starting point—not proof</h3>
+      <p>A <strong>gemba walk</strong> means observing work where it happens.
+        Watching a busy stockroom may reveal searching or waiting, but one
+        observation does not establish the root cause. Compare observations
+        with measurements and test whether a change actually helps.</p>
+      <p>Lean Six Sigma does not automatically provide a demand forecast.
+        Forecasts can inform a DMAIC project, while operations research can
+        help determine how to act on that information.</p>
+
+      <div class="module-footer">
+        <button type="button" class="secondary" data-next="0">← Back</button>
+        <button type="button" class="primary" data-next="2">Find the bottleneck →</button>
+      </div>
+    </section>
+
+    <section class="module" id="module-2" aria-labelledby="heading-2" hidden>
+      <div class="eyebrow">Module 3 · Diagnose the constraint</div>
+      <h2 id="heading-2" tabindex="-1">The slowest stage can limit the system</h2>
+      <div class="objective"><strong>Learning objective:</strong>
+        Identify a bottleneck and calculate the capacity of a simplified serial process.</div>
+
+      <p><strong>Throughput</strong> is the rate at which work moves through a
+        system. A <strong>bottleneck</strong> is a constraint that limits that
+        rate. If one stage cannot keep up, work may accumulate before it while
+        later stages wait for something to process.</p>
+      <p>For this challenge, cases pass through receiving, sorting, and shelf
+        stocking in sequence. Assume steady operation, sufficient demand,
+        comparable cases, and no breakdowns or startup delays. Under these
+        assumptions, system capacity equals the lowest stage capacity.</p>
+
+      <div class="example">
+        <strong>Worked example</strong>
+        <p>A process with capacities of 50, 20, and 35 cases per hour can
+          sustain at most <strong>20 cases per hour</strong>. Improving the
+          50-case stage alone does not increase that limit. Improving the
+          20-case stage to 40 shifts the bottleneck to the 35-case stage.</p>
+      </div>
+
+      <div class="activity">
+        <div class="activity-tag">Interactive challenge 1</div>
+        <h3>Diagnose and improve Campus Market’s process</h3>
+        <form id="bottleneck-form">
+          <fieldset>
+            <legend>Which stage currently limits throughput?</legend>
+            <div class="process">
+              <label class="stage">
+                <input type="radio" name="bottleneck" value="receiving" required>
+                <strong>1. Receiving</strong>
+                <span class="capacity">60</span><span>cases per hour</span>
+              </label>
+              <label class="stage">
+                <input type="radio" name="bottleneck" value="sorting">
+                <strong>2. Sorting</strong>
+                <span class="capacity">24</span><span>cases per hour</span>
+              </label>
+              <label class="stage">
+                <input type="radio" name="bottleneck" value="stocking">
+                <strong>3. Shelf stocking</strong>
+                <span class="capacity">40</span><span>cases per hour</span>
+              </label>
+            </div>
+          </fieldset>
+          <p class="flow-note">Cases move from receiving → sorting → shelf stocking.</p>
+          <fieldset>
+            <legend>Choose one improvement to test.</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="upgrade" value="receiving" required>
+                <span>Faster unloading<br><strong>Receiving: +16 cases/hour</strong></span></label>
+              <label class="choice"><input type="radio" name="upgrade" value="sorting">
+                <span>Organized storage locations<br><strong>Sorting: +16 cases/hour</strong></span></label>
+              <label class="choice"><input type="radio" name="upgrade" value="stocking">
+                <span>Improved shelf route<br><strong>Stocking: +16 cases/hour</strong></span></label>
+            </div>
+          </fieldset>
+          <button class="primary" type="submit">Test improvement</button>
+        </form>
+        <div id="bottleneck-feedback" class="feedback" role="status" aria-live="polite"></div>
+      </div>
+      <p class="small" style="margin-top:18px">Real systems can have shifting
+        bottlenecks, variable processing times, and multiple product routes.
+        The minimum-capacity rule here applies to this simplified steady-flow model.</p>
+
+      <div class="module-footer">
+        <button type="button" class="secondary" data-next="1">← Back</button>
+        <button type="button" class="primary" data-next="3">Allocate resources →</button>
+      </div>
+    </section>
+
+    <section class="module" id="module-3" aria-labelledby="heading-3" hidden>
+      <div class="eyebrow">Module 4 · Make a resource decision</div>
+      <h2 id="heading-3" tabindex="-1">Operations research: turn constraints into a plan</h2>
+      <div class="objective"><strong>Learning objective:</strong>
+        Use decision variables, an objective, and constraints to allocate limited staff hours.</div>
+
+      <p><strong>Operations research</strong> uses mathematical models to
+        support decisions. It includes methods such as optimization,
+        simulation, and queueing analysis. A model simplifies reality so
+        that possible decisions can be compared consistently.</p>
+      <p>Here, your <strong>decision variables</strong> are the staff hours
+        assigned to three product categories. The <strong>objective</strong>
+        is to maximize demanded cases restocked. The main
+        <strong>constraint</strong> is a total of twelve staff hours.</p>
+      <p>Staff hours are person-hours: three employees working four hours each
+        provide twelve staff hours. For this activity, assign only whole
+        hours. That makes this a small integer-allocation problem rather than
+        a continuous linear-programming exercise.</p>
+
+      <div class="example">
+        <strong>Worked example</strong>
+        <p>Assigning three hours to a category with a rate of four cases per
+          hour allows twelve cases to be restocked. But if demand is only
+          eight cases, only eight count toward the objective. Work beyond
+          demand does not earn additional credit.</p>
+      </div>
+
+      <div class="activity">
+        <div class="activity-tag">Interactive challenge 2</div>
+        <h3>Allocate twelve staff hours</h3>
+        <p>Use the table to create a feasible plan. The category rates are
+          assumed to be constant, and each category has its own demand limit.</p>
+        <form id="allocation-form">
+          <div class="table-wrap">
+            <table>
+              <caption class="small">Simulated baseline planning data</caption>
+              <thead><tr><th scope="col">Category</th><th scope="col">Rate</th>
+                <th scope="col">Demand</th><th scope="col">Your hours</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Ready-to-eat meals</th><td>4 cases/hour</td><td>24 cases</td>
+                  <td><input aria-label="Staff hours for ready-to-eat meals"
+                    id="hours-0" type="number" min="0" max="12" step="1" value="4" required></td></tr>
+                <tr><th scope="row">Snacks</th><td>3 cases/hour</td><td>18 cases</td>
+                  <td><input aria-label="Staff hours for snacks"
+                    id="hours-1" type="number" min="0" max="12" step="1" value="4" required></td></tr>
+                <tr><th scope="row">Drinks</th><td>2 cases/hour</td><td>12 cases</td>
+                  <td><input aria-label="Staff hours for drinks"
+                    id="hours-2" type="number" min="0" max="12" step="1" value="4" required></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p id="hours-total" class="small" aria-live="polite">Assigned: 12 of 12 staff hours.</p>
+          <button class="primary" type="submit">Evaluate allocation</button>
+        </form>
+        <div id="allocation-feedback" class="feedback" role="status" aria-live="polite"></div>
+      </div>
+
+      <h3 style="margin-top:24px">A mathematically best answer still needs judgment</h3>
+      <p>Maximizing cases may leave a slower category underserved. A real
+        manager could add minimum-service requirements or use profit,
+        urgency, or customer needs as weights. Those changes can produce
+        a different optimal allocation. The model supports a decision;
+        it does not choose the business’s values.</p>
+      <p class="small">This is a separate category-allocation model. It does
+        not carry forward the serial-process capacities from Module 3.</p>
+
+      <div class="module-footer">
+        <button type="button" class="secondary" data-next="2">← Back</button>
+        <button type="button" class="primary" data-next="4">Test a combined plan →</button>
+      </div>
+    </section>
+
+    <section class="module" id="module-4" aria-labelledby="heading-4" hidden>
+      <div class="eyebrow">Module 5 · Combine and evaluate</div>
+      <h2 id="heading-4" tabindex="-1">Can your plan handle game day?</h2>
+      <div class="objective"><strong>Learning objective:</strong>
+        Compare a combined improvement plan under different demand conditions
+        and explain its tradeoffs.</div>
+
+      <p>Process improvement changes how effectively resources are used.
+        Resource allocation changes where those resources go. Combining the
+        approaches allows you to test both questions at once: can workers
+        restock more efficiently, and are enough hours assigned to the right products?</p>
+      <p>In this final model, the store has twelve staff hours and a
+        <strong>$300 improvement budget</strong>. Without stock alerts,
+        delayed detection reduces productive output by 15%. Reorganizing
+        storage increases each category’s restocking rate by one case per hour.
+        An extra shift adds four staff hours.</p>
+      <p>Normal demand is 24 meal cases, 18 snack cases, and 12 drink cases.
+        Game-day demand rises to 32, 24, and 16 respectively. These are
+        scenario inputs, not forecasts generated by the website.</p>
+
+      <div class="example">
+        <strong>How the simulation calculates results</strong>
+        <p>Cases restocked = the smaller of demand and
+          <strong>whole cases produced from hours × rate × productive factor</strong>.
+          The productive factor is 0.85 without alerts or 1.00 with alerts.
+          Fractional case output is rounded down. For example, four hours
+          at four cases/hour without alerts produces floor(13.6) =
+          <strong>13 cases</strong>.</p>
+      </div>
+
+      <div class="activity">
+        <div class="activity-tag">Interactive challenge 3</div>
+        <h3>Build your improvement package</h3>
+        <form id="plan-form">
+          <fieldset>
+            <legend>Select the demand scenario.</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="scenario" value="normal" checked>
+                <span>Normal demand<br><strong>54 total cases</strong></span></label>
+              <label class="choice"><input type="radio" name="scenario" value="peak">
+                <span>Game-day demand<br><strong>72 total cases</strong></span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Select improvements. Total cost must not exceed $300.</legend>
+            <div class="choices">
+              <label class="choice"><input id="reorganize" type="checkbox">
+                <span><strong>Reorganize storage · $180</strong><br>
+                  Add 1 case/hour to every category’s base rate.</span></label>
+              <label class="choice"><input id="alerts" type="checkbox">
+                <span><strong>Stock alerts · $120</strong><br>
+                  Remove the modeled 15% productive-output loss.</span></label>
+              <label class="choice"><input id="extra-shift" type="checkbox">
+                <span><strong>Extra shift · $160</strong><br>
+                  Increase available staff hours from 12 to 16.</span></label>
+            </div>
+          </fieldset>
+          <div class="table-wrap">
+            <table>
+              <caption class="small">Allocate hours for this simulation</caption>
+              <thead><tr><th scope="col">Category</th><th scope="col">Staff hours</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Ready-to-eat meals</th><td><input id="plan-hours-0"
+                  aria-label="Final plan hours for meals" type="number"
+                  min="0" max="16" step="1" value="4" required></td></tr>
+                <tr><th scope="row">Snacks</th><td><input id="plan-hours-1"
+                  aria-label="Final plan hours for snacks" type="number"
+                  min="0" max="16" step="1" value="4" required></td></tr>
+                <tr><th scope="row">Drinks</th><td><input id="plan-hours-2"
+                  aria-label="Final plan hours for drinks" type="number"
+                  min="0" max="16" step="1" value="4" required></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p id="plan-summary" class="small" aria-live="polite"></p>
+          <button type="button" class="secondary" id="copy-allocation">Copy Module 4 hours</button>
+          <button type="submit" class="primary">Run simulation</button>
+        </form>
+        <div id="plan-feedback" class="feedback" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="reflection">
+        <h3>Control: what happens after implementation?</h3>
+        <p>Reflect on your results: Which category still has unmet demand?
+          Would you change the objective to protect minimum availability?
+          What would you monitor to check that the improvement lasts?</p>
+        <p>Useful measures include detection delay, retrieval time, demand
+          fulfillment by category, and whether the planned staff hours are
+          actually available. Collect new data and revisit the plan when
+          conditions change.</p>
+      </div>
+
+      <p class="small" style="margin-top:18px">All costs, rates, demand levels,
+        and improvement effects are educational assumptions. This model
+        extends Module 4; it does not simulate queues, individual shoppers,
+        delivery schedules, or the Module 3 pipeline. A high score here is
+        not evidence that the same plan would work in a real store.</p>
+
+      <div class="module-footer">
+        <button type="button" class="secondary" data-next="3">← Back</button>
+        <button type="button" class="primary" id="finish">Finish experience</button>
+      </div>
+      <div id="finish-feedback" class="feedback" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <details class="guide" id="user-guide">
+    <summary>User guide</summary>
+    <div class="guide-body">
+      <p>Welcome to Shelf Smart, an interactive introduction to Lean Six Sigma
+        and operations research. You are an operations consultant helping the
+        fictional Campus Market improve grocery restocking. No previous
+        subject knowledge is required; the activities use basic arithmetic
+        and adult-level reading.</p>
+      <p>Start with Module 1 and use Continue to move through the five modules.
+        The navigation buttons also let you revisit any section. The progress
+        indicator records modules visited, not mastery or a graded score.
+        Read each explanation and worked example before attempting its challenge.</p>
+      <p>In Module 3, select the stage you believe is the bottleneck, choose an
+        improvement, and test its effect on system capacity. In Module 4,
+        enter whole staff hours for each product category. Your total must
+        not exceed twelve hours. Evaluate the allocation to see demand
+        fulfillment and a comparison with the model’s best result.</p>
+      <p>In Module 5, choose normal or game-day demand, select improvements,
+        and assign staff hours. You may copy your Module 4 allocation.
+        Keep improvement spending within $300 and hours within the displayed
+        limit. Run the simulation, review the feedback, and revise your
+        decisions to explore tradeoffs.</p>
+      <p>All business data and improvement effects are simulated, not findings
+        about an actual store. Results depend on the stated assumptions.
+        Your entries remain while this page is open but are not saved after
+        reloading. Restart clears your work. Keyboard users can navigate
+        with Tab, select controls with Space, and activate buttons with Enter.</p>
+    </div>
+  </details>
+</div>
+
+<footer class="small">
+  <p><strong>Educational basis:</strong> Augusto Grimaldi’s
+    <em>The Process of Lean Six Sigma and Operations Research in Industrial
+    and Systems Engineering</em> and
+    <em>Improving University of Florida Publix’s Restocking Issue with Lean
+    Six Sigma and Operations Research</em>. This fictional activity is not
+    affiliated with or endorsed by Publix.</p>
+</footer>
+
+<script>
+"use strict";
+
+const names = ["Ready-to-eat meals", "Snacks", "Drinks"];
+const baseRates = [4, 3, 2];
+const normalDemand = [24, 18, 12];
+const peakDemand = [32, 24, 16];
+const visited = new Set([0]);
+
+const get = id => document.getElementById(id);
+const sum = values => values.reduce((total, value) => total + value, 0);
+const percent = (part, total) => (100 * part / total).toFixed(1);
+const readHours = prefix => [0, 1, 2].map(i => Number(get(prefix + i).value));
+const validHours = hours => hours.every(h => Number.isInteger(h) && h >= 0);
+
+function showModule(index, focusHeading = true) {
+  document.querySelectorAll(".module").forEach((section, i) => {
+    section.hidden = i !== index;
+  });
+  document.querySelectorAll("[data-module]").forEach((button, i) => {
+    if (i === index) button.setAttribute("aria-current", "step");
+    else button.removeAttribute("aria-current");
+  });
+  visited.add(index);
+  get("progress").value = visited.size;
+  get("progress-label").textContent = `Modules visited: ${visited.size} of 5`;
+  get("progress").textContent = `${visited.size} of 5`;
+  if (focusHeading) get("heading-" + index).focus();
+}
+
+document.querySelectorAll("[data-module]").forEach(button => {
+  button.addEventListener("click", () => showModule(Number(button.dataset.module)));
+});
+document.querySelectorAll("[data-next]").forEach(button => {
+  button.addEventListener("click", () => showModule(Number(button.dataset.next)));
+});
+
+get("bottleneck-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const data = new FormData(event.currentTarget);
+  const guess = data.get("bottleneck");
+  const upgrade = data.get("upgrade");
+  const capacities = { receiving: 60, sorting: 24, stocking: 40 };
+  const labels = { receiving: "receiving", sorting: "sorting", stocking: "shelf stocking" };
+  capacities[upgrade] += 16;
+  const capacity = Math.min(...Object.values(capacities));
+  const limiting = Object.keys(capacities)
+    .filter(key => capacities[key] === capacity)
+    .map(key => labels[key]);
+  const diagnosis = guess === "sorting"
+    ? "Correct diagnosis: sorting is the original bottleneck."
+    : `${labels[guess]} is not the original bottleneck. Sorting is lowest at 24 cases/hour.`;
+  const explanation = capacity > 24
+    ? "Improving sorting raises system capacity. Sorting and shelf stocking now tie at 40 cases/hour, so either can constrain further gains."
+    : "The improved stage has spare capacity, but sorting still limits the system. Local improvement did not increase overall capacity.";
+  get("bottleneck-feedback").innerHTML = `
+    <p><strong>${diagnosis}</strong></p>
+    <p>Updated capacities: receiving ${capacities.receiving},
+      sorting ${capacities.sorting}, shelf stocking ${capacities.stocking} cases/hour.</p>
+    <p><strong>System capacity: ${capacity} cases/hour</strong>
+      (${percent(capacity - 24, 24)}% increase).
+      Limiting stage(s): ${limiting.join(" and ")}.</p>
+    <p>${explanation}</p>`;
+});
+
+/* Calculate category output; never credit output beyond category demand. */
+function outputFor(hours, rates, demand, factor = 1) {
+  return hours.map((h, i) =>
+    Math.min(demand[i], Math.floor(h * rates[i] * factor + 1e-9))
+  );
+}
+
+/* Exhaustively compare all feasible whole-hour allocations. */
+function findBest(limit, rates, demand, factor = 1) {
+  let best = { total: -1, hours: [0, 0, 0] };
+  for (let a = 0; a <= limit; a++) {
+    for (let b = 0; b <= limit - a; b++) {
+      for (let c = 0; c <= limit - a - b; c++) {
+        const hours = [a, b, c];
+        const total = sum(outputFor(hours, rates, demand, factor));
+        if (total > best.total) best = { total, hours };
+      }
+    }
+  }
+  return best;
+}
+
+function resultBars(output, demand) {
+  return `<div class="bars">${output.map((value, i) => `
+    <div>
+      <div class="bar-label">
+        <strong>${names[i]}</strong>
+        <span>${value} / ${demand[i]} cases</span>
+      </div>
+      <div class="track">
+        <div class="fill" style="width:${100 * value / demand[i]}%"></div>
+      </div>
+    </div>`).join("")}</div>`;
+}
+
+function updateHoursTotal() {
+  const hours = readHours("hours-");
+  get("hours-total").textContent = validHours(hours)
+    ? `Assigned: ${sum(hours)} of 12 staff hours.${sum(hours) > 12 ? " Reduce your allocation before evaluating." : ""}`
+    : "Enter nonnegative whole staff hours.";
+}
+get("allocation-form").addEventListener("input", updateHoursTotal);
+
+get("allocation-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const hours = readHours("hours-");
+  if (!validHours(hours) || sum(hours) > 12) {
+    get("allocation-feedback").textContent =
+      "This plan is not feasible. Use nonnegative whole hours with a total of no more than 12.";
+    return;
+  }
+  const output = outputFor(hours, baseRates, normalDemand);
+  const total = sum(output);
+  const best = findBest(12, baseRates, normalDemand);
+  const gap = best.total - total;
+  get("allocation-feedback").innerHTML = `
+    <p><strong>${total} of 54 demanded cases restocked:
+      ${percent(total, 54)}% fulfillment.</strong></p>
+    ${resultBars(output, normalDemand)}
+    <p>Unmet demand: ${54 - total} cases.
+      Staff hours used: ${sum(hours)} of 12.</p>
+    <p>The best feasible total in this model is <strong>${best.total} cases</strong>.
+      One best allocation is ${best.hours[0]} meal hours,
+      ${best.hours[1]} snack hours, and ${best.hours[2]} drink hours.</p>
+    <p>${gap === 0
+      ? "Your allocation achieves the maximum total. Notice that this objective does not require every category to receive service."
+      : `Your plan is ${gap} cases below the maximum. Try shifting hours toward higher-rate categories while respecting their demand limits.`}</p>`;
+});
+
+function planSettings() {
+  const reorganize = get("reorganize").checked;
+  const alerts = get("alerts").checked;
+  const extra = get("extra-shift").checked;
+  const peak = document.querySelector('input[name="scenario"]:checked').value === "peak";
+  return {
+    cost: (reorganize ? 180 : 0) + (alerts ? 120 : 0) + (extra ? 160 : 0),
+    limit: extra ? 16 : 12,
+    rates: baseRates.map(rate => rate + (reorganize ? 1 : 0)),
+    factor: alerts ? 1 : .85,
+    demand: peak ? peakDemand : normalDemand,
+    scenario: peak ? "Game-day" : "Normal"
+  };
+}
+
+function updatePlanSummary() {
+  const settings = planSettings();
+  const hours = readHours("plan-hours-");
+  get("plan-summary").textContent =
+    `Cost: $${settings.cost} of $300. Staff hours: ${sum(hours)} of ${settings.limit}.
+     Rates: ${settings.rates.join(", ")} cases/hour.
+     Productive factor: ${Math.round(settings.factor * 100)}%.
+     ${settings.cost > 300 ? "Over budget." : ""}
+     ${sum(hours) > settings.limit ? "Too many hours assigned." : ""}`;
+}
+
+get("plan-form").addEventListener("input", updatePlanSummary);
+get("plan-form").addEventListener("change", updatePlanSummary);
+
+get("copy-allocation").addEventListener("click", () => {
+  const hours = readHours("hours-");
+  if (!validHours(hours) || sum(hours) > 12) {
+    get("plan-feedback").textContent =
+      "First enter a feasible allocation in Module 4: whole hours totaling no more than 12.";
+    return;
+  }
+  hours.forEach((h, i) => { get("plan-hours-" + i).value = h; });
+  updatePlanSummary();
+  get("plan-feedback").textContent =
+    "Module 4 hours copied. Run the simulation to evaluate them under your selected conditions.";
+});
+
+get("plan-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const settings = planSettings();
+  const hours = readHours("plan-hours-");
+  const errors = [];
+  if (settings.cost > 300) errors.push("Improvement spending exceeds $300.");
+  if (!validHours(hours)) errors.push("Use nonnegative whole staff hours.");
+  if (sum(hours) > settings.limit) errors.push(`Assigned hours exceed ${settings.limit}.`);
+  if (errors.length) {
+    get("plan-feedback").textContent = "Plan not feasible. " + errors.join(" ");
+    return;
+  }
+
+  const output = outputFor(hours, settings.rates, settings.demand, settings.factor);
+  const total = sum(output);
+  const demandTotal = sum(settings.demand);
+  const baseline = sum(outputFor([4, 4, 4], baseRates, settings.demand, .85));
+  const best = findBest(settings.limit, settings.rates, settings.demand, settings.factor);
+  const gap = best.total - total;
+
+  get("plan-feedback").innerHTML = `
+    <p><strong>${settings.scenario} result:
+      ${total} of ${demandTotal} demanded cases restocked
+      (${percent(total, demandTotal)}% fulfillment).</strong></p>
+    ${resultBars(output, settings.demand)}
+    <div class="grid">
+      <div class="card"><div class="metric">${demandTotal - total}</div>
+        <span>cases of unmet demand</span></div>
+      <div class="card"><div class="metric">$${settings.cost}</div>
+        <span>improvement spending</span></div>
+      <div class="card"><div class="metric">${sum(hours)} / ${settings.limit}</div>
+        <span>staff hours used / available</span></div>
+    </div>
+    <p style="margin-top:18px">The baseline—four hours per category,
+      no improvements—restocks ${baseline} cases under this scenario.
+      Your plan changes that result by <strong>${total - baseline} cases</strong>.</p>
+    <p>For your selected improvement package, the best possible total is
+      <strong>${best.total} cases</strong>. One best allocation uses
+      ${best.hours[0]} meal hours, ${best.hours[1]} snack hours,
+      and ${best.hours[2]} drink hours.</p>
+    <p>${gap === 0
+      ? "Your staffing allocation is optimal for this package and objective. You can still compare other improvement packages or consider minimum service for each category."
+      : `Your allocation is ${gap} cases below this package’s maximum. Try another distribution before changing the improvement package.`}</p>
+    <p>Change the demand scenario and rerun the same plan to see whether
+      performance remains acceptable when demand rises.</p>`;
+});
+
+get("finish").addEventListener("click", () => {
+  get("finish-feedback").innerHTML = `
+    <p><strong>You’ve reached the end of Shelf Smart.</strong>
+      You explored DMAIC, bottleneck diagnosis, constrained allocation,
+      and a combined improvement plan.</p>
+    <p>The central lesson: improve the process, allocate resources deliberately,
+      and monitor whether the results meet the business’s actual needs.
+      Revisit any challenge to test a different decision.</p>`;
+});
+
+get("restart").addEventListener("click", () => {
+  if (!window.confirm("Clear your entries and restart the experience?")) return;
+  document.querySelectorAll("form").forEach(form => form.reset());
+  document.querySelectorAll(".feedback").forEach(box => { box.textContent = ""; });
+  visited.clear();
+  get("user-guide").open = false;
+  updateHoursTotal();
+  updatePlanSummary();
+  showModule(0);
+});
+
+updateHoursTotal();
+updatePlanSummary();
+showModule(0, false);
+</script>
+</body>
+</html>
